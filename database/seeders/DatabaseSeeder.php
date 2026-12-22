@@ -10,20 +10,30 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(MediaSeeder::class);
+        // Semua akun demo memakai password: password123
+        $ani = $this->account('Ani', 'ani@flipplay.test', User::ROLE_USER);
+        $this->account('Budi', 'budi@flipplay.test', User::ROLE_USER);
 
-        $ani = User::firstOrCreate(
-            ['email' => 'ani@flipplay.test'],
-            ['name' => 'Ani', 'password' => 'password123']
-        );
-        User::firstOrCreate(
-            ['email' => 'budi@flipplay.test'],
-            ['name' => 'Budi', 'password' => 'password123']
-        );
+        // Dua creator, supaya aturan "hanya boleh mengelola konten sendiri" bisa diuji.
+        $citra = $this->account('Citra', 'creator@flipplay.test', User::ROLE_CREATOR);
+        $this->account('Dewi', 'creator2@flipplay.test', User::ROLE_CREATOR);
+
+        // Katalog awal (dari Modul 3) dimiliki Citra.
+        $this->call(MediaSeeder::class, parameters: ['ownerId' => $citra->id]);
 
         // Ani sudah punya satu media di koleksinya.
         $ani->collection()->syncWithoutDetaching(
             Media::where('title', 'Jujutsu Kaisen')->pluck('id')
         );
+    }
+
+    private function account(string $name, string $email, string $role): User
+    {
+        $user = User::firstOrNew(['email' => $email]);
+        $user->fill(['name' => $name, 'password' => 'password123']);
+        $user->role = $role;
+        $user->save();
+
+        return $user;
     }
 }

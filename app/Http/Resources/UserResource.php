@@ -15,7 +15,7 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'email' => $this->email,
+            'role' => $this->role,
 
             // Hanya muncul saat user diambil lewat relasi media->users (data pivot).
             'added_to_collection_at' => $this->whenPivotLoaded('media_user', fn () => $this->pivot->created_at),

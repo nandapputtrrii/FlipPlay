@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
 {
@@ -19,6 +21,10 @@ class Media extends Model
     // Nama tabel di-set eksplisit: "media" sudah bentuk jamak sekaligus tunggal.
     protected $table = 'media';
 
+    public const POSTER_DISK = 'public';
+    public const POSTER_DIR = 'posters';
+
+    // poster_path & created_by sengaja tidak mass-assignable; keduanya diisi server, bukan klien.
     protected $fillable = [
         'title',
         'type',
@@ -43,6 +49,34 @@ class Media extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'media_user')->withTimestamps();
+    }
+
+    /**
+     * Creator pemilik konten ini.
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * URL publik poster (null bila belum ada). Memakai host request saat ini,
+     * jadi tetap benar walau APP_URL di .env belum disesuaikan.
+     */
+    protected function posterUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->poster_path ? asset('storage/'.$this->poster_path) : null);
+    }
+
+    /**
+     * Hapus file poster dari disk dan kosongkan kolomnya (tanpa menyimpan model).
+     */
+    public function deletePosterFile(): void
+    {
+        if ($this->poster_path) {
+            Storage::disk(self::POSTER_DISK)->delete($this->poster_path);
+            $this->poster_path = null;
+        }
     }
 
     /**

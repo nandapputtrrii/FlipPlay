@@ -10,7 +10,7 @@ class MediaSeeder extends Seeder
     /**
      * Data awal yang sama dengan index.php di Modul 3.
      */
-    public function run(): void
+    public function run(?int $ownerId = null): void
     {
         $rows = [
             ['title' => 'Jujutsu Kaisen',    'type' => 'anime', 'genre' => 'Action', 'release_year' => 2020, 'episodes' => 24],
@@ -20,7 +20,10 @@ class MediaSeeder extends Seeder
         ];
 
         foreach ($rows as $row) {
-            Media::updateOrCreate(['title' => $row['title']], $row);
+            $media = Media::firstOrNew(['title' => $row['title']]);
+            $media->fill($row);
+            $media->created_by = $ownerId; // pemilik di Creator Studio (kolom ini tidak mass-assignable)
+            $media->save();
         }
     }
 }

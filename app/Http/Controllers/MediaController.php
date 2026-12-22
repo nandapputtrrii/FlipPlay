@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreMediaRequest;
-use App\Http\Requests\UpdateMediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
 
+/**
+ * Katalog PUBLIK (tanpa login), hanya baca. Tambah/ubah/hapus ada di Creator\MediaController.
+ */
 class MediaController extends Controller
 {
     /**
@@ -29,6 +29,7 @@ class MediaController extends Controller
             ->searchTitle($filters['search'] ?? null)
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
             ->when($filters['genre'] ?? null, fn ($q, $genre) => $q->where('genre', $genre))
+            ->with('creator:id,name')
             ->withCount('users')
             ->orderBy('title')
             ->paginate($filters['per_page'] ?? 10)
@@ -42,40 +43,8 @@ class MediaController extends Controller
      */
     public function show(Media $media): MediaResource
     {
-        $media->load('users')->loadCount('users');
+        $media->load(['users', 'creator:id,name'])->loadCount('users');
 
         return MediaResource::make($media);
-    }
-
-    /**
-     * POST /api/media
-     */
-    public function store(StoreMediaRequest $request): JsonResponse
-    {
-        $media = Media::create($request->validated());
-
-        return MediaResource::make($media)
-            ->response()
-            ->setStatusCode(201);
-    }
-
-    /**
-     * PUT|PATCH /api/media/{media}
-     */
-    public function update(UpdateMediaRequest $request, Media $media): MediaResource
-    {
-        $media->update($request->validated());
-
-        return MediaResource::make($media);
-    }
-
-    /**
-     * DELETE /api/media/{media} - baris pivot ikut terhapus (cascadeOnDelete).
-     */
-    public function destroy(Media $media): JsonResponse
-    {
-        $media->delete();
-
-        return response()->json(['message' => 'Media berhasil dihapus.']);
     }
 }

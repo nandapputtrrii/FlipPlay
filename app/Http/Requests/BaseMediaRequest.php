@@ -9,9 +9,13 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 abstract class BaseMediaRequest extends FormRequest
 {
+    /**
+     * Role "creator" sudah dijaga middleware di route Creator Studio.
+     * Request turunan menambah pengecekan kepemilikan bila perlu.
+     */
     public function authorize(): bool
     {
-        return true; // belum ada autentikasi di demo ini
+        return true;
     }
 
     public function attributes(): array
@@ -23,6 +27,7 @@ abstract class BaseMediaRequest extends FormRequest
             'release_year' => 'tahun rilis',
             'episodes' => 'jumlah episode',
             'chapters' => 'jumlah chapter',
+            'poster' => 'poster',
         ];
     }
 
@@ -46,6 +51,34 @@ abstract class BaseMediaRequest extends FormRequest
             'chapters.prohibited_if' => 'Anime tidak memiliki jumlah chapter (gunakan episodes).',
             'chapters.integer' => 'Jumlah chapter harus berupa angka bulat.',
             'chapters.min' => 'Jumlah chapter minimal :min.',
+
+            // File poster
+            'poster.required' => 'File poster wajib diunggah (field form-data bernama "poster").',
+            'poster.uploaded' => 'Unggahan gagal. Kemungkinan ukuran file melebihi batas server (upload_max_filesize di php.ini).',
+            'poster.file' => 'Poster harus berupa file.',
+            'poster.image' => 'Poster harus berupa gambar.',
+            'poster.mimes' => 'Poster harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'poster.mimetypes' => 'Isi file poster bukan gambar JPG, PNG, atau WEBP yang valid.',
+            'poster.max' => 'Ukuran poster maksimal 2 MB.',
+            'poster.dimensions' => 'Dimensi poster maksimal 4000 x 4000 piksel.',
+        ];
+    }
+
+    /**
+     * Aturan file poster: tipe diperiksa dari ekstensi DAN isi file (MIME hasil deteksi),
+     * ukuran dibatasi 2 MB, SVG sengaja tidak diizinkan (bisa memuat script).
+     */
+    protected function posterRules(bool $required = false): array
+    {
+        return [
+            'bail', // berhenti di aturan pertama yang gagal -> satu pesan error yang jelas
+            $required ? 'required' : 'nullable',
+            'file',
+            'image',
+            'mimes:jpg,jpeg,png,webp',
+            'mimetypes:image/jpeg,image/png,image/webp',
+            'max:2048', // KB
+            'dimensions:max_width=4000,max_height=4000',
         ];
     }
 

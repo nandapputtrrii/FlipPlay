@@ -3,11 +3,23 @@
 namespace App\Http\Requests;
 
 use App\Models\Media;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class UpdateMediaRequest extends BaseMediaRequest
 {
+    /**
+     * Cek kepemilikan sebelum validasi, supaya creator lain mendapat 403 (bukan 422).
+     */
+    public function authorize(): bool
+    {
+        // authorize() melempar 403 beserta pesan dari MediaPolicy bila bukan pemilik.
+        Gate::authorize('update', $this->route('media'));
+
+        return true;
+    }
+
     public function rules(): array
     {
         /** @var Media $media */

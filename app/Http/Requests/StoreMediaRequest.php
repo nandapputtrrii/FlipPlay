@@ -18,6 +18,9 @@ class StoreMediaRequest extends BaseMediaRequest
             // Anime wajib punya episodes, Manga wajib punya chapters (seperti Modul 3).
             'episodes' => ['required_if:type,anime', 'prohibited_if:type,manga', 'nullable', 'integer', 'min:1'],
             'chapters' => ['required_if:type,manga', 'prohibited_if:type,anime', 'nullable', 'integer', 'min:1'],
+
+            // Opsional; kirim sebagai multipart/form-data.
+            'poster' => $this->posterRules(),
         ];
     }
 }

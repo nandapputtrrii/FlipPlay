@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserController extends Controller
@@ -28,17 +26,5 @@ class UserController extends Controller
         $user->load('collection')->loadCount('collection');
 
         return UserResource::make($user);
-    }
-
-    /**
-     * POST /api/users
-     */
-    public function store(StoreUserRequest $request): JsonResponse
-    {
-        $user = User::create($request->validated());
-
-        return UserResource::make($user)
-            ->response()
-            ->setStatusCode(201);
     }
 }
