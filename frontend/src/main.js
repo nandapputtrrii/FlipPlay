@@ -131,7 +131,7 @@ function homePage() {
     if (!data?.length) return;
     const top = [...data].sort((a, b) => Number(Boolean(b.poster_url)) - Number(Boolean(a.poster_url)) || b.id - a.id)[0];
     const meta = [
-      top.type === 'anime' ? 'Anime' : 'Manga',
+      top.type === 'Anime' ? 'Anime' : 'Manga',
       top.genre ? esc(top.genre) : '',
       top.release_year ? `Rilis ${esc(top.release_year)}` : '',
     ].filter(Boolean).join(', ');
