@@ -3,7 +3,7 @@
 REST API Laravel 12 (JWT, role, Creator Studio, upload, CORS) dan frontend Vite.
 
 ## Menjalankan
-Butuh PHP 8.2+, Composer, Node.js 18+.
+Butuh PHP 8.4.1+, Composer, Node.js 18+.
 
 Backend:
 ```bash
