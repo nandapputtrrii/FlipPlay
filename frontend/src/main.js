@@ -35,6 +35,7 @@ function drawNav() {
   nav.innerHTML = '<a href="#/">Beranda</a>' + (user
     ? `<a href="#/koleksi">Koleksiku</a>${user.role === 'creator' ? '<a href="#/studio">Creator Studio</a>' : ''}<span>${esc(user.name)} (${esc(user.role)})</span><button id="out">Keluar</button>`
     : '<a href="#/login">Masuk</a><a href="#/register">Daftar</a>');
+  nav.querySelector(`a[href="${location.hash || '#/'}"]`)?.classList.add('active');
   const out = document.querySelector('#out');
   if (out) out.onclick = () => busy(out, async () => {
     try { await api('/logout', { method: 'POST' }); } finally { token.clear(); user = null; drawNav(); }
@@ -131,7 +132,7 @@ function homePage() {
     const top = [...data].sort((a, b) => !!b.poster_url - !!a.poster_url || b.id - a.id)[0];
     banner.innerHTML = `<div>
         <h1>${esc(top.title)}</h1>
-        <p>${esc(top.genre)}, ${esc(top.release_year)}. Satu tempat untuk anime dan manga favoritmu.</p>
+        <p>${top.type === 'anime' ? 'Anime' : 'Manga'} ${esc(top.genre)}, rilis ${esc(top.release_year)}</p>
         <a class="cta" href="#/media/${top.id}">Lihat detail</a>
       </div>${cover(top)}`;
   });
