@@ -129,10 +129,16 @@ function homePage() {
   // Banner unggulan: judul terbaru yang punya cover
   search().then((data) => {
     if (!data?.length) return;
-    const top = [...data].sort((a, b) => !!b.poster_url - !!a.poster_url || b.id - a.id)[0];
+    const top = [...data].sort((a, b) => Number(Boolean(b.poster_url)) - Number(Boolean(a.poster_url)) || b.id - a.id)[0];
+    const meta = [
+      top.type === 'anime' ? 'Anime' : 'Manga',
+      top.genre ? esc(top.genre) : '',
+      top.release_year ? `Rilis ${esc(top.release_year)}` : '',
+    ].filter(Boolean).join(', ');
+
     banner.innerHTML = `<div>
         <h1>${esc(top.title)}</h1>
-        <p>${top.type === 'anime' ? 'Anime' : 'Manga'} ${esc(top.genre)}, rilis ${esc(top.release_year)}</p>
+        <p>${meta}</p>
         <a class="cta" href="#/media/${top.id}">Lihat detail</a>
       </div>${cover(top)}`;
   });
