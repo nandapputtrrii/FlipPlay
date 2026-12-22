@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Percayai proxy hosting agar URL yang dibuat API memakai https
+        $middleware->trustProxies(at: '*');
+
         // Nama pendek untuk dipakai di routes/api.php
         $middleware->alias([
             'auth.jwt' => AuthenticateJwt::class,
