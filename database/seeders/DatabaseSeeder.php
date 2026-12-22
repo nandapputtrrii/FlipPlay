@@ -15,8 +15,8 @@ class DatabaseSeeder extends Seeder
         $this->account('Budi', 'budi@flipplay.test', User::ROLE_USER);
 
         // Dua creator, supaya aturan "hanya boleh mengelola konten sendiri" bisa diuji.
-        $citra = $this->account('Citra', 'creator@flipplay.test', User::ROLE_CREATOR);
-        $this->account('Dewi', 'creator2@flipplay.test', User::ROLE_CREATOR);
+        $citra = $this->account('Nanda', 'creator@flipplay.test', User::ROLE_CREATOR);
+        $this->account('Putri', 'creator2@flipplay.test', User::ROLE_CREATOR);
 
         // Katalog awal (dari Modul 3) dimiliki Citra.
         $this->call(MediaSeeder::class, parameters: ['ownerId' => $citra->id]);
