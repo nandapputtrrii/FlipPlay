@@ -152,7 +152,7 @@ async function detailPage(id) {
     box.innerHTML = `<section class="hero"><div>
         <h1>${esc(m.title)}</h1>
         <p>${esc(m.type)}, ${esc(m.genre)}, ${esc(m.release_year)}</p>
-        <p>${m.type === 'anime' ? `${esc(m.episodes)} episode` : `${esc(m.chapters)} chapter`}, disimpan ${esc(m.users_count ?? 0)} pengguna</p>
+        <p>${m.type === 'Anime' ? `${esc(m.episodes)} episode` : `${esc(m.chapters)} chapter`}, disimpan ${esc(m.users_count ?? 0)} pengguna</p>
         <p>${m.creator ? `Diunggah oleh ${esc(m.creator.name)}` : ''}</p>
         <button data-save="${m.id}">Simpan ke koleksi</button>
       </div>${cover(m)}</section>`;
