@@ -97,7 +97,7 @@ function homePage() {
     </section>
     <div class="filters">
       <input id="q" type="search" placeholder="Cari judul" maxlength="100">
-      <select id="type" aria-label="Jenis"><option value="">Semua</option><option value="anime">Anime</option><option value="manga">Manga</option></select>
+      <select id="type" aria-label="Jenis"><option value="">Semua</option><option value="Anime">Anime</option><option value="manga">Manga</option></select>
     </div>
     <p id="msg" class="msg"></p><div id="list" class="grid"></div>`;
   const list = app.querySelector('#list');
@@ -187,7 +187,7 @@ async function collectionPage() {
 function studioPage() {
   app.innerHTML = `<h1>Creator Studio</h1><p id="msg" class="msg"></p><form novalidate>
     <input name="title" placeholder="Judul">
-    <select name="type"><option value="anime">Anime</option><option value="manga">Manga</option></select>
+    <select name="type"><option value="Anime">Anime</option><option value="Manga">Manga</option></select>
     <input name="genre" placeholder="Genre">
     <input name="release_year" type="number" placeholder="Tahun rilis">
     <input name="total" type="number" placeholder="Jumlah episode / chapter">
@@ -198,7 +198,7 @@ function studioPage() {
     ev.preventDefault();
     busy(ev.submitter, async () => {
       const fd = new FormData(ev.target);
-      fd.set(fd.get('type') === 'anime' ? 'episodes' : 'chapters', fd.get('total'));
+      fd.set(fd.get('type') === 'Anime' ? 'episodes' : 'chapters', fd.get('total'));
       fd.delete('total');
       if (!fd.get('poster').size) fd.delete('poster');
       await api('/creator/media', { method: 'POST', body: fd });
